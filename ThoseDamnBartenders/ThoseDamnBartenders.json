@@ -1,0 +1,22 @@
+{
+  "Name": "Those Damn Bartenders",
+  "InternalName": "ThoseDamnBartenders",
+  "Author": "rico",
+  "Punchline": "Run your whole bar shift from one window.",
+  "Description": "A bartender's companion for FFXIV roleplay venues.\n\n- A full drinks menu with prices, categories and availability\n- A free-form order scratchpad plus structured order tickets\n- A tip ledger with nightly and weekly totals, keeping payouts separate\n- A roleplay macro library with placeholders and a rehearsal mode\n- A weekly shift planner in Server Time, able to import opening hours from ffxivvenues.com\n- A recurring announcer that can advertise the venue on a timer\n\nEverything is configurable in the window. Chat output defaults to copying to your clipboard; sending directly is opt-in.",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "roleplay",
+    "venue",
+    "bartender",
+    "tips",
+    "macros",
+    "schedule"
+  ],
+  "CategoryTags": [
+    "Social",
+    "Utility"
+  ],
+  "LoadPriority": 0,
+  "AcceptsFeedback": false
+}

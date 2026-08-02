@@ -1,0 +1,14 @@
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\bin\Release\net10.0\ThoseDamnBartenders.Tests.exe
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\bin\Release\net10.0\ThoseDamnBartenders.Tests.deps.json
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\bin\Release\net10.0\ThoseDamnBartenders.Tests.runtimeconfig.json
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\bin\Release\net10.0\ThoseDamnBartenders.Tests.dll
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\bin\Release\net10.0\ThoseDamnBartenders.Tests.pdb
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.AssemblyInfoInputs.cache
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.AssemblyInfo.cs
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.csproj.CoreCompileInputs.cache
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.dll
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\refint\ThoseDamnBartenders.Tests.dll
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.pdb
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ThoseDamnBartenders.Tests.genruntimeconfig.cache
+C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders.Tests\obj\Release\net10.0\ref\ThoseDamnBartenders.Tests.dll

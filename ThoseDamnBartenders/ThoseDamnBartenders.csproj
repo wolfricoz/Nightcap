@@ -1,0 +1,18 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <AssemblyName>ThoseDamnBartenders</AssemblyName>
+    <RootNamespace>ThoseDamnBartenders</RootNamespace>
+    <Authors>rico</Authors>
+    <Company />
+    <Description>A bartender's companion for FFXIV roleplay venues: drinks menu, live order tickets, tip ledger, RP macro library, weekly shift planner and a recurring announcer.</Description>
+    <PluginPunchline>Run your whole bar shift from one window.</PluginPunchline>
+    <PluginCategoryTags>Social;Utility</PluginCategoryTags>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

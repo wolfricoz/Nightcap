@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ThoseDamnBartenders.Tests</RootNamespace>
+    <AssemblyName>ThoseDamnBartenders.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    Links the pure logic from the plugin rather than referencing the plugin assembly, which
+    would drag in Dalamud and make the tests unrunnable outside the game.
+  -->
+  <ItemGroup>
+    <Compile Include="..\ThoseDamnBartenders\Models\Enums.cs" Link="Linked\Enums.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Models\ShiftSlot.cs" Link="Linked\ShiftSlot.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Models\VenueDto.cs" Link="Linked\VenueDto.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Services\VenueMapper.cs" Link="Linked\VenueMapper.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Services\ChatText.cs" Link="Linked\ChatText.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Services\ShiftMath.cs" Link="Linked\ShiftMath.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Services\ServerTime.cs" Link="Linked\ServerTime.cs" />
+  </ItemGroup>
+
+</Project>
