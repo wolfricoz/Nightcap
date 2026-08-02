@@ -1,8 +1,0 @@
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\bin\x64\Release\ThoseDamnBartenders.deps.json
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\bin\x64\Release\ThoseDamnBartenders.dll
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.csproj.AssemblyReference.cache
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.AssemblyInfoInputs.cache
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.AssemblyInfo.cs
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.csproj.CoreCompileInputs.cache
-C:\Users\ricoi\FFXIV plugins\ThoseDamnBartenders\ThoseDamnBartenders\obj\x64\Release\ThoseDamnBartenders.dll

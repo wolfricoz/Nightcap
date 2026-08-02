@@ -23,13 +23,13 @@
                          ],
         "LoadPriority":  0,
         "AcceptsFeedback":  false,
-        "RepoUrl":  "https://github.com/YOUR-GITHUB-USERNAME/ThoseDamnBartenders",
-        "DownloadLinkInstall":  "https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/ThoseDamnBartenders/main/dist/latest.zip",
-        "DownloadLinkUpdate":  "https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/ThoseDamnBartenders/main/dist/latest.zip",
-        "DownloadLinkTesting":  "https://raw.githubusercontent.com/YOUR-GITHUB-USERNAME/ThoseDamnBartenders/main/dist/latest.zip",
+        "RepoUrl":  "https://github.com/wolfricoz/ThoseDamnBartenders",
+        "DownloadLinkInstall":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "DownloadLinkUpdate":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "DownloadLinkTesting":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
         "IsHide":  false,
         "IsTestingExclusive":  false,
         "DownloadCount":  0,
-        "LastUpdate":  1785642801
+        "LastUpdate":  1785643047
     }
 ]

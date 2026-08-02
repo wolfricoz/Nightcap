@@ -15,4 +15,8 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="obj\x64\Debug\" />
+  </ItemGroup>
+
 </Project>
