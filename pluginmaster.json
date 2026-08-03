@@ -24,12 +24,12 @@
         "LoadPriority":  0,
         "AcceptsFeedback":  false,
         "RepoUrl":  "https://github.com/wolfricoz/ThoseDamnBartenders",
-        "DownloadLinkInstall":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
-        "DownloadLinkUpdate":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
-        "DownloadLinkTesting":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "DownloadLinkInstall":  "https://github.com/wolfricoz/ThoseDamnBartenders/dist/latest.zip",
+        "DownloadLinkUpdate":  "https://github.com/wolfricoz/ThoseDamnBartenders/dist/latest.zip",
+        "DownloadLinkTesting":  "https://github.com/wolfricoz/ThoseDamnBartenders/dist/latest.zip",
         "IsHide":  false,
         "IsTestingExclusive":  false,
         "DownloadCount":  0,
-        "LastUpdate":  1785643047
+        "LastUpdate":  1785786116
     }
 ]
