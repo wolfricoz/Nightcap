@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace ThoseDamnBartenders.Models;
 
@@ -17,12 +18,19 @@ public class VenueProfile
 
     // ---------------------------------------------------------------- content
 
+    // Replace rather than append on load. Newtonsoft's default reuses a non-null collection and
+    // adds to it, which silently doubles the contents every time the config is read.
+
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<Drink> Drinks { get; set; } = new();
 
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<MacroEntry> Macros { get; set; } = new();
 
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<Announcement> Announcements { get; set; } = new();
 
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<ShiftSlot> Shifts { get; set; } = new();
 
     /// <summary>The free-form order scratchpad.</summary>

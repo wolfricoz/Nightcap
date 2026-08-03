@@ -41,6 +41,7 @@ public static class Program
 
         TestShiftTiming();
         TestWeekBucketing();
+        TestDuplicateRepair();
 
         if (!offline)
             TestAgainstLiveApi();
@@ -289,6 +290,53 @@ public static class Program
         Check("duration formatting, hours", ServerTime.FormatDuration(TimeSpan.FromMinutes(222)), "3h 42m");
         Check("duration formatting, minutes", ServerTime.FormatDuration(TimeSpan.FromMinutes(42)), "42m");
         Check("negative duration clamped", ServerTime.FormatDuration(TimeSpan.FromMinutes(-5)), "0m");
+    }
+
+    // ------------------------------------------------------------------ config repair
+
+    private static void TestDuplicateRepair()
+    {
+        Section("Repairing duplicated config entries");
+
+        var a = Guid.NewGuid();
+        var b = Guid.NewGuid();
+        var c = Guid.NewGuid();
+
+        // The shape a damaged config actually had: every entry present twice, in order.
+        var doubled = new List<(Guid Id, string Name)>
+        {
+            (a, "Bloody Mary"), (b, "La Noscean Sunrise"), (c, "Ishgardian Tea"),
+            (a, "Bloody Mary"), (b, "La Noscean Sunrise"), (c, "Ishgardian Tea"),
+        };
+
+        var removed = ConfigRepair.DeduplicateById(doubled, x => x.Id);
+
+        Check("removes the copies", removed, 3);
+        Check("keeps one of each", doubled.Count, 3);
+        Check("preserves order", string.Join(",", doubled.Select(x => x.Name)),
+            "Bloody Mary,La Noscean Sunrise,Ishgardian Tea");
+
+        // Quadrupled, as it would be after two bad loads.
+        var quad = new List<(Guid Id, string Name)>();
+        for (var i = 0; i < 4; i++) quad.Add((a, "Bloody Mary"));
+        Check("collapses four copies to one", ConfigRepair.DeduplicateById(quad, x => x.Id), 3);
+        Check("one survivor", quad.Count, 1);
+
+        // Clean data must be left completely alone.
+        var clean = new List<(Guid Id, string Name)> { (a, "A"), (b, "B"), (c, "C") };
+        Check("clean list untouched", ConfigRepair.DeduplicateById(clean, x => x.Id), 0);
+        Check("clean list intact", clean.Count, 3);
+
+        var empty = new List<(Guid Id, string Name)>();
+        Check("empty list is safe", ConfigRepair.DeduplicateById(empty, x => x.Id), 0);
+
+        var single = new List<(Guid Id, string Name)> { (a, "A") };
+        Check("single entry is safe", ConfigRepair.DeduplicateById(single, x => x.Id), 0);
+
+        // Distinct entries that merely share a name must not be collapsed — dedupe is by id.
+        var sameName = new List<(Guid Id, string Name)> { (a, "House Red"), (b, "House Red") };
+        Check("same name, different id is kept", ConfigRepair.DeduplicateById(sameName, x => x.Id), 0);
+        Check("both survive", sameName.Count, 2);
     }
 
     // ------------------------------------------------------------------ live API

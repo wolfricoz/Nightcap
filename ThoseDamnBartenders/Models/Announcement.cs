@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace ThoseDamnBartenders.Models;
 
@@ -22,6 +23,7 @@ public class Announcement
     public int JitterSeconds { get; set; } = 15;
 
     /// <summary>Used when <see cref="MacroId"/> is null. One entry is emitted per firing.</summary>
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<string> Lines { get; set; } = new();
 
     /// <summary>When set, the announcement plays this macro instead of its own lines.</summary>
@@ -44,9 +46,12 @@ public class Announcement
 
     // --- runtime state, not persisted meaningfully ---
 
-    [System.Text.Json.Serialization.JsonIgnore]
+    // Newtonsoft's attribute, not System.Text.Json's — Dalamud serialises plugin configs with
+    // Newtonsoft, which ignores the System.Text.Json ones entirely.
+
+    [JsonIgnore]
     public long NextFireTick { get; set; }
 
-    [System.Text.Json.Serialization.JsonIgnore]
+    [JsonIgnore]
     public int Cursor { get; set; }
 }

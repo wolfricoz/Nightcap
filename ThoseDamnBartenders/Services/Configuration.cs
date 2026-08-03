@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Text.Json.Serialization;
 using Dalamud.Configuration;
+using Newtonsoft.Json;
 using ThoseDamnBartenders.Models;
 
 namespace ThoseDamnBartenders.Services;
@@ -29,11 +29,22 @@ public class Configuration : IPluginConfiguration
 
     // ---------------------------------------------------------------- profiles
 
+    /// <summary>
+    /// Replace rather than append on load. Newtonsoft's default is to reuse a non-null collection
+    /// and add to it, which silently doubles the contents every time a config is read.
+    /// </summary>
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
     public List<VenueProfile> Profiles { get; set; } = new();
 
     public Guid ActiveProfileId { get; set; }
 
-    /// <summary>The profile currently being worked in. Never null once <see cref="Migrate"/> has run.</summary>
+    /// <summary>
+    /// The profile currently being worked in. Never null once <see cref="Migrate"/> has run.
+    ///
+    /// Must never be serialised: it returns an object that already lives in <see cref="Profiles"/>,
+    /// so writing it produces a second copy, and reading it back makes Newtonsoft populate the
+    /// original all over again.
+    /// </summary>
     [JsonIgnore]
     public VenueProfile Active
     {
@@ -159,15 +170,34 @@ public class Configuration : IPluginConfiguration
     // Kept so a version 1 config still deserialises; Migrate() folds them into a profile and
     // clears them. Never read anywhere else.
 
-    [JsonPropertyName("Drinks")] public List<Drink>? LegacyDrinks { get; set; }
-    [JsonPropertyName("Macros")] public List<MacroEntry>? LegacyMacros { get; set; }
-    [JsonPropertyName("Announcements")] public List<Announcement>? LegacyAnnouncements { get; set; }
-    [JsonPropertyName("Shifts")] public List<ShiftSlot>? LegacyShifts { get; set; }
-    [JsonPropertyName("OrderScratchpad")] public string? LegacyScratchpad { get; set; }
-    [JsonPropertyName("VenueId")] public string? LegacyVenueId { get; set; }
-    [JsonPropertyName("VenueName")] public string? LegacyVenueName { get; set; }
-    [JsonPropertyName("VenueLastSyncedUtc")] public DateTime? LegacyVenueLastSynced { get; set; }
-    [JsonPropertyName("VenueDisplayName")] public string? LegacyVenueDisplayName { get; set; }
+    // NullValueHandling.Ignore keeps them out of the file once migration has cleared them.
+
+    [JsonProperty("Drinks", NullValueHandling = NullValueHandling.Ignore)]
+    public List<Drink>? LegacyDrinks { get; set; }
+
+    [JsonProperty("Macros", NullValueHandling = NullValueHandling.Ignore)]
+    public List<MacroEntry>? LegacyMacros { get; set; }
+
+    [JsonProperty("Announcements", NullValueHandling = NullValueHandling.Ignore)]
+    public List<Announcement>? LegacyAnnouncements { get; set; }
+
+    [JsonProperty("Shifts", NullValueHandling = NullValueHandling.Ignore)]
+    public List<ShiftSlot>? LegacyShifts { get; set; }
+
+    [JsonProperty("OrderScratchpad", NullValueHandling = NullValueHandling.Ignore)]
+    public string? LegacyScratchpad { get; set; }
+
+    [JsonProperty("VenueId", NullValueHandling = NullValueHandling.Ignore)]
+    public string? LegacyVenueId { get; set; }
+
+    [JsonProperty("VenueName", NullValueHandling = NullValueHandling.Ignore)]
+    public string? LegacyVenueName { get; set; }
+
+    [JsonProperty("VenueLastSyncedUtc", NullValueHandling = NullValueHandling.Ignore)]
+    public DateTime? LegacyVenueLastSynced { get; set; }
+
+    [JsonProperty("VenueDisplayName", NullValueHandling = NullValueHandling.Ignore)]
+    public string? LegacyVenueDisplayName { get; set; }
 
     // ---------------------------------------------------------------- migration
 
@@ -194,6 +224,7 @@ public class Configuration : IPluginConfiguration
             profile.Name = string.IsNullOrWhiteSpace(profile.Name) ? "Default" : profile.Name;
         }
 
+        RepairDuplicates();
         Clamp();
 
         Version = CurrentVersion;
@@ -237,6 +268,31 @@ public class Configuration : IPluginConfiguration
         LegacyVenueDisplayName = null;
     }
 
+    /// <summary>
+    /// Prunes duplicates left behind by the pre-0.1.1 serialisation bug, where every load
+    /// appended another copy of every list. Duplicates share an id, so removing by id is exact.
+    /// </summary>
+    private void RepairDuplicates()
+    {
+        var removed = ConfigRepair.DeduplicateById(Profiles, p => p.Id);
+
+        foreach (var profile in Profiles)
+        {
+            removed += ConfigRepair.DeduplicateById(profile.Drinks, d => d.Id);
+            removed += ConfigRepair.DeduplicateById(profile.Macros, m => m.Id);
+            removed += ConfigRepair.DeduplicateById(profile.Announcements, a => a.Id);
+            removed += ConfigRepair.DeduplicateById(profile.Shifts, s => s.Id);
+        }
+
+        if (removed == 0) return;
+
+        Svc.Log.Information($"TDB: removed {removed} duplicated entries left by an earlier version.");
+
+        // Write the cleaned config straight away so the repair is not lost if the game closes
+        // before anything else marks it dirty.
+        MarkDirty();
+    }
+
     /// <summary>Defensive bounds, in case a config was hand-edited despite everything being in the UI.</summary>
     private void Clamp()
     {
@@ -252,8 +308,8 @@ public class Configuration : IPluginConfiguration
 
     // ---------------------------------------------------------------- persistence
 
-    [JsonIgnore] private bool dirty;
-    [JsonIgnore] private long dirtyAtTick;
+    private bool dirty;
+    private long dirtyAtTick;
 
     /// <summary>
     /// Queues a save. Safe to call from a slider or a per-keystroke text field — the write is

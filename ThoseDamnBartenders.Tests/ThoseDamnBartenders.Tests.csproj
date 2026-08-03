@@ -21,6 +21,7 @@
     <Compile Include="..\ThoseDamnBartenders\Services\ChatText.cs" Link="Linked\ChatText.cs" />
     <Compile Include="..\ThoseDamnBartenders\Services\ShiftMath.cs" Link="Linked\ShiftMath.cs" />
     <Compile Include="..\ThoseDamnBartenders\Services\ServerTime.cs" Link="Linked\ServerTime.cs" />
+    <Compile Include="..\ThoseDamnBartenders\Services\ConfigRepair.cs" Link="Linked\ConfigRepair.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="obj\Debug\net10.0\" />
