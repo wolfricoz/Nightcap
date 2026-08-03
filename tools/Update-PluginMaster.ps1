@@ -3,75 +3,68 @@
     Builds Those Damn Bartenders and regenerates the Dalamud repository manifest.
 
 .DESCRIPTION
+    Usually you just run this with no arguments:
+
+        .\tools\Update-PluginMaster.ps1
+
+    ...then commit and push. Add -Changelog for a release people need a reason to take.
+
     Dalamud needs two different JSON files and they are easy to confuse:
 
-      * the PLUGIN manifest  (ThoseDamnBartenders.json) — describes the plugin, and is produced
+      * the PLUGIN manifest  (ThoseDamnBartenders.json) - describes the plugin, and is produced
         by DalamudPackager during the build. Nothing here writes it by hand.
 
-      * the REPOSITORY manifest (pluginmaster.json) — an ARRAY of plugin entries with download
+      * the REPOSITORY manifest (pluginmaster.json) - an ARRAY of plugin entries with download
         links attached. This is the file people paste into Dalamud as a custom repository.
 
-    This script builds, copies the packaged zip into dist\, then derives pluginmaster.json from
-    the freshly built plugin manifest. Deriving rather than hand-editing means the version, API
-    level and description can never drift out of sync with what was actually compiled.
-
-.PARAMETER BaseUrl
-    The raw URL of the folder that will serve dist\latest.zip and pluginmaster.json.
-
-    For a GitHub repo, that is:
-        https://raw.githubusercontent.com/<user>/<repo>/<branch>
-
-.PARAMETER RepoUrl
-    The human-facing project page, shown as a clickable link in Dalamud's plugin installer.
-    Defaults to the GitHub page derived from BaseUrl.
+    The repo, branch and URLs are baked in below, because getting them wrong produces a manifest
+    that looks fine but 404s on install. In particular the download host must be
+    raw.githubusercontent.com; the github.com project page has no matching path and will fail.
 
 .PARAMETER Changelog
-    What changed in this version. Shown in Dalamud's plugin installer, so it is worth filling in
-    for any release people need a reason to take.
+    What changed in this version. Shown in Dalamud's plugin installer.
 
     Keep it to plain ASCII. Windows PowerShell mangles non-ASCII punctuation (em dashes, curly
     quotes) passed on the command line, and it lands in the published manifest as mojibake.
 
-.PARAMETER Configuration
-    Build configuration. Defaults to Release.
+.PARAMETER SkipUrlCheck
+    Skip the post-write check that the published download link actually resolves.
 
 .EXAMPLE
-    .\tools\Update-PluginMaster.ps1 -BaseUrl "https://raw.githubusercontent.com/rico/ThoseDamnBartenders/main"
+    .\tools\Update-PluginMaster.ps1
+
+.EXAMPLE
+    .\tools\Update-PluginMaster.ps1 -Changelog "Fixes duplicated menu entries on load."
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
-    [string] $BaseUrl,
-
-    [string] $RepoUrl,
-
     [string] $Changelog,
 
-    [string] $Configuration = 'Release'
+    [string] $Owner  = 'wolfricoz',
+    [string] $Repo   = 'ThoseDamnBartenders',
+    [string] $Branch = 'master',
+
+    [string] $Configuration = 'Release',
+
+    [switch] $SkipUrlCheck
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Where files are served from. Must be the raw host, not the project page.
+$baseUrl = "https://raw.githubusercontent.com/$Owner/$Repo/$Branch"
+
+# The human-facing page, shown as a clickable link in Dalamud's installer.
+$repoUrl = "https://github.com/$Owner/$Repo"
+
+$downloadUrl = "$baseUrl/dist/latest.zip"
+$shareUrl    = "$baseUrl/pluginmaster.json"
 
 $repoRoot    = Split-Path -Parent $PSScriptRoot
 $projectDir  = Join-Path $repoRoot 'ThoseDamnBartenders'
 $projectFile = Join-Path $projectDir 'ThoseDamnBartenders.csproj'
 $distDir     = Join-Path $repoRoot 'dist'
 $masterPath  = Join-Path $repoRoot 'pluginmaster.json'
-
-$BaseUrl = $BaseUrl.TrimEnd('/')
-
-# Dalamud shows RepoUrl as a clickable link in the installer, so it wants the project page rather
-# than the raw-content host. Derive it when the caller has not supplied one.
-if (-not $RepoUrl) {
-    if ($BaseUrl -match '^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/') {
-        $RepoUrl = "https://github.com/$($Matches[1])/$($Matches[2])"
-    }
-    else {
-        $RepoUrl = $BaseUrl
-    }
-}
-
-$RepoUrl = $RepoUrl.TrimEnd('/')
 
 # ---------------------------------------------------------------- build
 
@@ -82,8 +75,6 @@ $expectedVersion = ([xml](Get-Content $projectFile -Raw)).Project.PropertyGroup.
 
 if (-not $expectedVersion) { throw "No <Version> found in $projectFile" }
 
-# --no-incremental, because MSBuild's incremental build does not reliably regenerate AssemblyInfo
-# after a version bump — which silently ships the previous version's number.
 Write-Host "Building $Configuration ($expectedVersion)..." -ForegroundColor Cyan
 dotnet build $projectFile -c $Configuration --no-incremental --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
@@ -122,45 +113,42 @@ if ($manifest.AssemblyVersion -ne $expectedVersion) {
 
 # ---------------------------------------------------------------- repository entry
 
-$downloadUrl = "$BaseUrl/dist/latest.zip"
-
-# Ordered so the emitted JSON reads in a sensible order rather than hashtable order.
+# Ordered so the emitted JSON reads sensibly rather than in hashtable order.
 $entry = [ordered]@{
-    Author               = $manifest.Author
-    Name                 = $manifest.Name
-    InternalName         = $manifest.InternalName
-    AssemblyVersion      = $manifest.AssemblyVersion
+    Author                 = $manifest.Author
+    Name                   = $manifest.Name
+    InternalName           = $manifest.InternalName
+    AssemblyVersion        = $manifest.AssemblyVersion
     TestingAssemblyVersion = $manifest.AssemblyVersion
-    Description          = $manifest.Description
-    Punchline            = $manifest.Punchline
-    ApplicableVersion    = $manifest.ApplicableVersion
-    DalamudApiLevel      = $manifest.DalamudApiLevel
-    Tags                 = $manifest.Tags
-    CategoryTags         = $manifest.CategoryTags
-    LoadPriority         = $manifest.LoadPriority
-    AcceptsFeedback      = $manifest.AcceptsFeedback
+    Description            = $manifest.Description
+    Punchline              = $manifest.Punchline
+    ApplicableVersion      = $manifest.ApplicableVersion
+    DalamudApiLevel        = $manifest.DalamudApiLevel
+    Tags                   = $manifest.Tags
+    CategoryTags           = $manifest.CategoryTags
+    LoadPriority           = $manifest.LoadPriority
+    AcceptsFeedback        = $manifest.AcceptsFeedback
 
-    RepoUrl              = $RepoUrl
+    RepoUrl                = $repoUrl
 
-    DownloadLinkInstall  = $downloadUrl
-    DownloadLinkUpdate   = $downloadUrl
-    DownloadLinkTesting  = $downloadUrl
+    DownloadLinkInstall    = $downloadUrl
+    DownloadLinkUpdate     = $downloadUrl
+    DownloadLinkTesting    = $downloadUrl
 
-    IsHide               = $false
-    IsTestingExclusive   = $false
-    DownloadCount        = 0
-    LastUpdate           = [int][double]::Parse((Get-Date -UFormat %s))
+    IsHide                 = $false
+    IsTestingExclusive     = $false
+    DownloadCount          = 0
+    LastUpdate             = [int][double]::Parse((Get-Date -UFormat %s))
 }
 
 if ($Changelog) {
     $entry.Insert(([array]::IndexOf($entry.Keys, 'AcceptsFeedback') + 1), 'Changelog', $Changelog)
 }
 
-# Only advertise an icon that actually exists — a broken IconUrl shows as a missing image in the
+# Only advertise an icon that actually exists - a broken IconUrl shows as a missing image in the
 # installer, which looks worse than no icon at all.
-$iconFile = Join-Path $distDir 'icon.png'
-if (Test-Path $iconFile) {
-    $entry.Insert(([array]::IndexOf($entry.Keys, 'RepoUrl') + 1), 'IconUrl', "$BaseUrl/dist/icon.png")
+if (Test-Path (Join-Path $distDir 'icon.png')) {
+    $entry.Insert(([array]::IndexOf($entry.Keys, 'RepoUrl') + 1), 'IconUrl', "$baseUrl/dist/icon.png")
 }
 
 # A repository manifest is always an array, even with a single plugin. Forcing the array shape
@@ -168,16 +156,14 @@ if (Test-Path $iconFile) {
 $json = ConvertTo-Json @($entry) -Depth 10
 
 # PowerShell escapes apostrophes, angle brackets and ampersands as \uXXXX even though they are
-# perfectly legal inside a JSON string. Unescaping them only makes the file readable to whoever
-# opens it. Control characters (below 0x20) are deliberately left escaped, because there the
-# escape is required.
+# perfectly legal inside a JSON string. Unescaping them only makes the file readable. Control
+# characters (below 0x20) are deliberately left escaped, because there the escape is required.
 $json = $json -replace '\\/', '/'
 $json = [regex]::Replace($json, '\\u([0-9a-fA-F]{4})', {
     param($match)
 
     $code = [Convert]::ToInt32($match.Groups[1].Value, 16)
 
-    # Leave anything that genuinely needs escaping exactly as it was.
     if ($code -lt 0x20 -or $code -eq 0x22 -or $code -eq 0x5C -or $code -gt 0x7E) {
         return $match.Value
     }
@@ -203,5 +189,26 @@ Write-Host "  version   $($manifest.AssemblyVersion)"
 Write-Host "  api level $($manifest.DalamudApiLevel)"
 Write-Host "  zip       $([math]::Round((Get-Item $zipSource).Length / 1KB)) KB"
 Write-Host ""
+
+# ---------------------------------------------------------------- live check
+
+# The manifest can be perfectly valid and still 404 on install, either because the zip has not
+# been pushed or because the download host is wrong. Checking here turns that into a message
+# now rather than an error in someone else's plugin installer.
+if (-not $SkipUrlCheck) {
+    try {
+        $head = Invoke-WebRequest -Uri $downloadUrl -Method Head -UseBasicParsing -TimeoutSec 15
+        $liveKb = [math]::Round([int]$head.Headers.'Content-Length' / 1KB)
+        Write-Host "Download link is live ($liveKb KB published)." -ForegroundColor Green
+        Write-Host "Push again to publish the build just made." -ForegroundColor DarkGray
+    }
+    catch {
+        Write-Host "Download link is not reachable yet:" -ForegroundColor Yellow
+        Write-Host "  $downloadUrl" -ForegroundColor Yellow
+        Write-Host "  Expected if you have not pushed. Commit and push, then re-run to confirm." -ForegroundColor DarkGray
+    }
+}
+
+Write-Host ""
 Write-Host "Commit and push, then share this URL:" -ForegroundColor Cyan
-Write-Host "  $BaseUrl/pluginmaster.json"
+Write-Host "  $shareUrl"

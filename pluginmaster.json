@@ -23,13 +23,14 @@
                          ],
         "LoadPriority":  0,
         "AcceptsFeedback":  false,
-        "RepoUrl":  "https://github.com/wolfricoz/ThoseDamnBartenders/master",
-        "DownloadLinkInstall":  "https://github.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
-        "DownloadLinkUpdate":  "https://github.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
-        "DownloadLinkTesting":  "https://github.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "Changelog":  "Fixes a bug where every list (drinks, macros, announcements and shifts) was duplicated each time the plugin loaded. Configs already affected are repaired automatically on the next load; nothing needs deleting.",
+        "RepoUrl":  "https://github.com/wolfricoz/ThoseDamnBartenders",
+        "DownloadLinkInstall":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "DownloadLinkUpdate":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
+        "DownloadLinkTesting":  "https://raw.githubusercontent.com/wolfricoz/ThoseDamnBartenders/master/dist/latest.zip",
         "IsHide":  false,
         "IsTestingExclusive":  false,
         "DownloadCount":  0,
-        "LastUpdate":  1785786192
+        "LastUpdate":  1785786408
     }
 ]
