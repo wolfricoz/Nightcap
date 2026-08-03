@@ -25,6 +25,13 @@
     The human-facing project page, shown as a clickable link in Dalamud's plugin installer.
     Defaults to the GitHub page derived from BaseUrl.
 
+.PARAMETER Changelog
+    What changed in this version. Shown in Dalamud's plugin installer, so it is worth filling in
+    for any release people need a reason to take.
+
+    Keep it to plain ASCII. Windows PowerShell mangles non-ASCII punctuation (em dashes, curly
+    quotes) passed on the command line, and it lands in the published manifest as mojibake.
+
 .PARAMETER Configuration
     Build configuration. Defaults to Release.
 
@@ -37,6 +44,8 @@ param(
     [string] $BaseUrl,
 
     [string] $RepoUrl,
+
+    [string] $Changelog,
 
     [string] $Configuration = 'Release'
 )
@@ -66,12 +75,29 @@ $RepoUrl = $RepoUrl.TrimEnd('/')
 
 # ---------------------------------------------------------------- build
 
-Write-Host "Building $Configuration..." -ForegroundColor Cyan
-dotnet build $projectFile -c $Configuration --nologo -v quiet
+# The version people actually receive comes from the compiled assembly, so read the intended one
+# up front and check the build agreed with it.
+$expectedVersion = ([xml](Get-Content $projectFile -Raw)).Project.PropertyGroup.Version |
+    Where-Object { $_ } | Select-Object -First 1
+
+if (-not $expectedVersion) { throw "No <Version> found in $projectFile" }
+
+# --no-incremental, because MSBuild's incremental build does not reliably regenerate AssemblyInfo
+# after a version bump — which silently ships the previous version's number.
+Write-Host "Building $Configuration ($expectedVersion)..." -ForegroundColor Cyan
+dotnet build $projectFile -c $Configuration --no-incremental --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }
 
-$outputDir   = Join-Path $projectDir "bin\x64\$Configuration"
-$packagedDir = Join-Path $outputDir 'ThoseDamnBartenders'
+# Ask MSBuild where the output actually went rather than assuming. The path varies with the
+# platform the build resolved to (bin\Release vs bin\x64\Release), and guessing wrong means
+# silently packaging a stale zip from a previous build.
+$targetDir = (dotnet msbuild $projectFile "-p:Configuration=$Configuration" -getProperty:TargetDir 2>$null | Out-String).Trim()
+
+if (-not $targetDir -or -not (Test-Path $targetDir)) {
+    throw "Could not resolve the build output directory (got '$targetDir')."
+}
+
+$packagedDir = Join-Path $targetDir 'ThoseDamnBartenders'
 $zipSource   = Join-Path $packagedDir 'latest.zip'
 $manifestSrc = Join-Path $packagedDir 'ThoseDamnBartenders.json'
 
@@ -86,6 +112,13 @@ Copy-Item $zipSource (Join-Path $distDir 'latest.zip') -Force
 Copy-Item $manifestSrc (Join-Path $distDir 'ThoseDamnBartenders.json') -Force
 
 $manifest = Get-Content $manifestSrc -Raw | ConvertFrom-Json
+
+# Publishing a manifest whose version does not match what was compiled means Dalamud never offers
+# the update, and the mismatch is invisible until someone reports the bug is still there.
+if ($manifest.AssemblyVersion -ne $expectedVersion) {
+    throw "Version mismatch: csproj says $expectedVersion but the build produced " +
+          "$($manifest.AssemblyVersion). Delete bin\ and obj\ and try again."
+}
 
 # ---------------------------------------------------------------- repository entry
 
@@ -117,6 +150,10 @@ $entry = [ordered]@{
     IsTestingExclusive   = $false
     DownloadCount        = 0
     LastUpdate           = [int][double]::Parse((Get-Date -UFormat %s))
+}
+
+if ($Changelog) {
+    $entry.Insert(([array]::IndexOf($entry.Keys, 'AcceptsFeedback') + 1), 'Changelog', $Changelog)
 }
 
 # Only advertise an icon that actually exists — a broken IconUrl shows as a missing image in the
